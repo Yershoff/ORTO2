@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ортодонт-Психолог</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(180deg, #e0f7fa 0%, #f3e5f5 40%, #fff3e0 100%); min-height: 100vh; color: #333; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 100%; margin: 0 auto; padding: 12px; }
+  .header { text-align: center; padding: 20px; background: rgba(255,255,255,0.92); border-radius: 20px; margin-bottom: 12px; }
+  .header h1 { font-size: 1.5em; color: #5e35b1; font-weight: 800; }
+  .header p { color: #666; font-size: 0.9em; margin-top: 4px; }
+  .stats { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .stat { background: white; padding: 10px 14px; border-radius: 16px; font-weight: 700; font-size: 0.85em; flex: 1; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .scene { background: white; border-radius: 24px; padding: 20px 16px; box-shadow: 0 6px 30px rgba(0,0,0,0.08); min-height: 400px; position: relative; }
+  .screen { visibility: hidden; position: absolute; top: 0; left: 0; width: 100%; opacity: 0; pointer-events: none; }
+  .screen.active { visibility: visible; position: relative; opacity: 1; pointer-events: auto; }
+  .char-row { display: flex; justify-content: center; gap: 30px; margin: 15px 0; }
+  .char { text-align: center; }
+  .char-img { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 2.5em; }
+  .doc { background: linear-gradient(135deg, #e8eaf6, #c5cae9); }
+  .anna { background: linear-gradient(135deg, #fce4ec, #f8bbd0); }
+  .mikhail { background: linear-gradient(135deg, #e0e0e0, #bdbdbd); }
+  .elena { background: linear-gradient(135deg, #d1c4e9, #b39ddb); }
+  .char-name { margin-top: 6px; font-weight: 700; color: #5e35b1; font-size: 0.85em; }
+  .bubble { background: #f5f5f5; border-radius: 16px; padding: 16px; margin: 12px 0; border-left: 4px solid #5e35b1; font-size: 1em; line-height: 1.5; }
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .btn { background: linear-gradient(135deg, #7e57c2 0%, #5e35b1 100%); color: white; border: none; padding: 18px; border-radius: 14px; font-size: 1em; font-weight: 600; text-align: center; min-height: 56px; -webkit-appearance: none; width: 100%; cursor: pointer; }
+  .btn:active { opacity: 0.6; }
+  .btn.good { background: linear-gradient(135deg, #66bb6a, #43a047); }
+  .btn.bad { background: linear-gradient(135deg, #ef5350, #d32f2f); }
+  .btn.neutral { background: linear-gradient(135deg, #ffa726, #fb8c00); }
+  .hearts { text-align: center; font-size: 1.6em; margin: 10px 0; }
+  .heart { display: inline-block; }
+  .heart.lost { opacity: 0.2; filter: grayscale(1); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 15px 0; }
+  .tooth { height: 65px; background: #f5f5f5; border-radius: 8px; border: 2px solid #ddd; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #999; font-size: 0.9em; cursor: pointer; }
+  .tooth:active { opacity: 0.5; }
+  .tooth.on { background: #e8eaf6; border-color: #5e35b1; color: #5e35b1; }
+  .tooth.align { background: #e3f2fd; border-color: #2196f3; color: #1976d2; opacity: 0.7; }
+  .progress { width: 100%; height: 20px; background: #e0e0e0; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+  .bar { height: 100%; background: linear-gradient(90deg, #66bb6a, #43a047); width: 0%; transition: width 0.3s; }
+  .result { background: linear-gradient(135deg, #fff8e1, #ffecb3); border-radius: 20px; padding: 24px; text-align: center; margin: 15px 0; border: 2px solid #ffc107; }
+  .result-win { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-color: #66bb6a; }
+  .result-fail { background: linear-gradient(135deg, #ffebee, #ffcdd2); border-color: #ef5350; }
+  .emoji { font-size: 3em; margin: 10px 0; }
+  .restart { background: linear-gradient(135deg, #5e35b1, #4527a0); color: white; border: none; padding: 16px 32px; border-radius: 50px; font-size: 1em; font-weight: 700; margin-top: 12px; -webkit-appearance: none; cursor: pointer; }
+  .restart:active { opacity: 0.6; }
+  .title { font-size: 1.2em; font-weight: 800; color: #5e35b1; margin-bottom: 8px; }
+  .desc { color: #555; font-size: 0.9em; margin-bottom: 10px; }
+  .fb { margin-top: 10px; font-weight: 700; min-height: 20px; }
+  @keyframes confetti-fall { 0% { transform: translateY(-100px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  @media (min-width: 430px) { .tooth { height: 80px; font-size: 1em; } .btn { font-size: 1.05em; } }
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="wrap">
+  <div class="header"><h1>🦷 Ортодонт-Психолог</h1><p>Помоги пациентам обрести улыбку!</p></div>
+  <div class="stats">
+    <div class="stat">⭐ <span id="rep">0</span></div>
+    <div class="stat">❤️ <span id="trust">3</span></div>
+    <div class="stat">🦷 <span id="smiles">0</span></div>
+    <div class="stat">🧠 <span id="psy">0</span></div>
+  </div>
+  <div class="scene">
+    <!-- INTRO -->
+    <div class="screen active" id="scr-intro">
+      <div class="char-row">
+        <div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div>
+      </div>
+      <div class="bubble">Добро пожаловать в мою клинику! Я — ортодонт-психолог. Я лечу не только зубы, но и страхи. Готов помочь первому пациенту?</div>
+      <div class="choices"><button type="button" class="btn" id="btn-start">Начать приём пациентов 🦷</button></div>
+    </div>
+    <!-- PATIENT 1: Anna -->
+    <div class="screen" id="scr-anna-0">
+      <div class="char-row"><div class="char"><div class="char-img anna">👧</div><div class="char-name">Анна, 16 лет</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">Здравствуйте, доктор... Я не знаю, стоит ли мне это делать. Все скажут, что я железная челюсть...</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="anna" data-step="0" data-ch="0">Брекеты — временно, улыбка — навсегда!</button>
+        <button type="button" class="btn neutral" data-p="anna" data-step="0" data-ch="1">Не слушай одноклассников</button>
+        <button type="button" class="btn bad" data-p="anna" data-step="0" data-ch="2">Если боишься — подожди</button>
+      </div>
+    </div>
+    <div class="screen" id="scr-anna-1">
+      <div class="char-row"><div class="char"><div class="char-img anna">👧</div><div class="char-name">Анна, 16 лет</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">А если мне будет больно? И как я буду есть?</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="anna" data-step="1" data-ch="0">Первые дни — адаптация, дам советы</button>
+        <button type="button" class="btn bad" data-p="anna" data-step="1" data-ch="1">Больно не будет, обещаю</button>
+        <button type="button" class="btn neutral" data-p="anna" data-step="1" data-ch="2">Придётся есть супы</button>
+      </div>
+    </div>
+    <div class="screen" id="scr-anna-2">
+      <div class="char-row"><div class="char"><div class="char-img anna">👧</div><div class="char-name">Анна, 16 лет</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">Хорошо... Я доверяю вам. Давайте сделаем это!</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="anna" data-step="2" data-ch="0">Керамические — почти незаметны!</button>
+        <button type="button" class="btn neutral" data-p="anna" data-step="2" data-ch="1">Металлические — дешевле</button>
+        <button type="button" class="btn bad" data-p="anna" data-step="2" data-ch="2">Элайнеры! Без брекетов</button>
+      </div>
+    </div>
+    <!-- PATIENT 2: Mikhail -->
+    <div class="screen" id="scr-mikhail-0">
+      <div class="char-row"><div class="char"><div class="char-img mikhail">👨</div><div class="char-name">Михаил, 28 лет</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">Доктор, мне нужно невидимое лечение. Но я боюсь, что буду забывать их носить...</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="mikhail" data-step="0" data-ch="0">Настрой напоминания в телефоне!</button>
+        <button type="button" class="btn bad" data-p="mikhail" data-step="0" data-ch="1">Если забудешь — затянется</button>
+        <button type="button" class="btn neutral" data-p="mikhail" data-step="0" data-ch="2">Попробуй, не получится — брекеты</button>
+      </div>
+    </div>
+    <div class="screen" id="scr-mikhail-1">
+      <div class="char-row"><div class="char"><div class="char-img mikhail">👨</div><div class="char-name">Михаил, 28 лет</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">А как часто их нужно менять? Я часто в командировках.</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="mikhail" data-step="1" data-ch="0">Раз в 2 недели, пришлю курьером!</button>
+        <button type="button" class="btn bad" data-p="mikhail" data-step="1" data-ch="1">Придётся возвращаться</button>
+        <button type="button" class="btn neutral" data-p="mikhail" data-step="1" data-ch="2">Возьми несколько комплектов</button>
+      </div>
+    </div>
+    <div class="screen" id="scr-mikhail-2">
+      <div class="char-row"><div class="char"><div class="char-img mikhail">👨</div><div class="char-name">Михаил, 28 лет</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">Отлично! Давайте начнём. Какие элайнеры мне подойдут?</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="mikhail" data-step="2" data-ch="0">3D-скан и индивидуальный подбор!</button>
+        <button type="button" class="btn bad" data-p="mikhail" data-step="2" data-ch="1">Стандартные подойдут</button>
+        <button type="button" class="btn neutral" data-p="mikhail" data-step="2" data-ch="2">Попробуем одну челюсть</button>
+      </div>
+    </div>
+    <!-- PATIENT 3: Elena -->
+    <div class="screen" id="scr-elena-0">
+      <div class="char-row"><div class="char"><div class="char-img elena">👩</div><div class="char-name">Елена, 42 года</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">Доктор, мне 42... Разве не поздно? Я чувствую себя неловко...</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="elena" data-step="0" data-ch="0">Улыбка не имеет возраста!</button>
+        <button type="button" class="btn bad" data-p="elena" data-step="0" data-ch="1">В вашем возрасте это редкость</button>
+        <button type="button" class="btn neutral" data-p="elena" data-step="0" data-ch="2">Многие взрослые носят брекеты</button>
+      </div>
+    </div>
+    <div class="screen" id="scr-elena-1">
+      <div class="char-row"><div class="char"><div class="char-img elena">👩</div><div class="char-name">Елена, 42 года</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">А мои коллеги что скажут? Я же руководитель...</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="elena" data-step="1" data-ch="0">Покажите пример заботы о себе!</button>
+        <button type="button" class="btn neutral" data-p="elena" data-step="1" data-ch="1">Элайнеры — не видно</button>
+        <button type="button" class="btn neutral" data-p="elena" data-step="1" data-ch="2">Работа — не повод откладывать</button>
+      </div>
+    </div>
+    <div class="screen" id="scr-elena-2">
+      <div class="char-row"><div class="char"><div class="char-img elena">👩</div><div class="char-name">Елена, 42 года</div></div><div class="char"><div class="char-img doc">👨‍⚕️</div><div class="char-name">Доктор Смайл</div></div></div>
+      <div class="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+      <div class="bubble">Вы правы... Я заслуживаю красивую улыбку. Что посоветуете?</div>
+      <div class="choices">
+        <button type="button" class="btn good" data-p="elena" data-step="2" data-ch="0">Сапфировые брекеты — элегантно!</button>
+        <button type="button" class="btn neutral" data-p="elena" data-step="2" data-ch="1">Элайнеры для дискретности</button>
+        <button type="button" class="btn neutral" data-p="elena" data-step="2" data-ch="2">Металлические — надёжные</button>
+      </div>
+    </div>
+    <!-- MINI GAMES -->
+    <div class="screen" id="scr-bracket">
+      <div class="title">🔧 Установка брекетов</div>
+      <div class="desc">Кликай на зубы, чтобы установить брекеты! Не трогай молочные зубы (№3, 8, 9, 14).</div>
+      <div class="progress"><div class="bar" id="bar-bracket"></div></div>
+      <div class="grid" id="grid-bracket">
+        <div class="tooth" data-type="1">1</div><div class="tooth" data-type="1">2</div><div class="tooth" data-type="0">3</div><div class="tooth" data-type="1">4</div>
+        <div class="tooth" data-type="1">5</div><div class="tooth" data-type="1">6</div><div class="tooth" data-type="1">7</div><div class="tooth" data-type="0">8</div>
+        <div class="tooth" data-type="0">9</div><div class="tooth" data-type="1">10</div><div class="tooth" data-type="1">11</div><div class="tooth" data-type="1">12</div>
+        <div class="tooth" data-type="1">13</div><div class="tooth" data-type="0">14</div><div class="tooth" data-type="1">15</div><div class="tooth" data-type="1">16</div>
+      </div>
+      <div class="fb" id="fb-bracket">Установи брекеты на постоянные зубы!</div>
+    </div>
+    <div class="screen" id="scr-aligner">
+      <div class="title">🎯 Подбор элайнеров</div>
+      <div class="desc">Выбери зубы, которые нуждаются в коррекции (симметричные пары).</div>
+      <div class="progress"><div class="bar" id="bar-aligner"></div></div>
+      <div class="grid" id="grid-aligner">
+        <div class="tooth" data-need="0">1</div><div class="tooth" data-need="1">2</div><div class="tooth" data-need="1">3</div><div class="tooth" data-need="0">4</div>
+        <div class="tooth" data-need="0">5</div><div class="tooth" data-need="1">6</div><div class="tooth" data-need="1">7</div><div class="tooth" data-need="0">8</div>
+        <div class="tooth" data-need="0">9</div><div class="tooth" data-need="1">10</div><div class="tooth" data-need="1">11</div><div class="tooth" data-need="0">12</div>
+        <div class="tooth" data-need="0">13</div><div class="tooth" data-need="1">14</div><div class="tooth" data-need="1">15</div><div class="tooth" data-need="0">16</div>
+      </div>
+      <div class="fb" id="fb-aligner">Выбери зубы для коррекции!</div>
+    </div>
+    <!-- RESULTS -->
+    <div class="screen" id="scr-result">
+      <div class="result result-win">
+        <div class="emoji">🎉😁🎉</div>
+        <h2 style="color:#5e35b1;margin-bottom:8px;" id="res-name">Пациент счастлив!</h2>
+        <p style="color:#555;margin-bottom:12px;">Вы успешно провели лечение!</p>
+        <p style="font-weight:700;color:#43a047;">+20 репутации | +1 улыбка | +15 психологии</p>
+      </div>
+      <div class="choices"><button type="button" class="btn" id="btn-next-p">Следующий пациент →</button></div>
+    </div>
+    <div class="screen" id="scr-fail">
+      <div class="result result-fail">
+        <div class="emoji">😢💔</div>
+        <h2 style="color:#c62828;margin-bottom:8px;">Пациент потерял доверие...</h2>
+        <p style="color:#555;">К сожалению, пациент ушёл к другому врачу.</p>
+      </div>
+      <div class="choices"><button type="button" class="restart" id="btn-restart-f">🔄 Начать заново</button></div>
+    </div>
+    <div class="screen" id="scr-end">
+      <div class="result result-win">
+        <div class="emoji" id="end-emoji">👑🦷✨</div>
+        <h2 style="color:#2e7d32;margin-bottom:6px;">Игра пройдена!</h2>
+        <h3 style="color:#5e35b1;margin-bottom:10px;" id="end-rank">Золотой Ортодонт-Психолог 🏆</h3>
+        <p style="color:#555;margin-bottom:16px;" id="end-text">Отличная работа!</p>
+        <div style="font-size:1.05em;line-height:1.8;">
+          <div>⭐ Репутация: <span id="end-rep">0</span></div>
+          <div>🦷 Улыбки: <span id="end-smiles">0</span></div>
+          <div>🧠 Психология: <span id="end-psy">0</span></div>
+          <div style="margin-top:8px;font-weight:800;color:#5e35b1;font-size:1.2em;">Итого: <span id="end-total">0</span> очков</div>
+        </div>
+      </div>
+      <div class="choices" style="align-items:center;"><button type="button" class="restart" id="btn-restart-e">🔄 Играть снова</button></div>
+    </div>
+  </div>
+</div>
+<script>
+var state = { rep: 0, trust: 3, smiles: 0, psy: 0, current: 0 };
+var names = { anna: 'Анна', mikhail: 'Михаил', elena: 'Елена' };
+var sequence = ['anna', 'mikhail', 'elena'];
+var tools = { anna: 'bracket', mikhail: 'aligner', elena: 'bracket' };
+
+function show(id) {
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+}
+
+function updateStats() {
+  document.getElementById('rep').textContent = state.rep;
+  document.getElementById('trust').textContent = state.trust;
+  document.getElementById('smiles').textContent = state.smiles;
+  document.getElementById('psy').textContent = state.psy;
+}
+
+function updateHearts() {
+  var hearts = document.querySelectorAll('.screen.active .heart');
+  for (var i = 0; i < hearts.length; i++) {
+    if (i < state.trust) hearts[i].classList.remove('lost');
+    else hearts[i].classList.add('lost');
+  }
+}
+
+function processChoice(type) {
+  if (type === 'good') { state.rep += 15; state.psy += 10; state.trust = Math.min(3, state.trust + 1); }
+  else if (type === 'bad') { state.rep -= 5; state.trust = Math.max(0, state.trust - 1); }
+  else { state.rep += 5; state.psy += 5; }
+  updateStats();
+  if (state.trust <= 0) { show('scr-fail'); return; }
+}
+
+function nextScreen(p, step) {
+  var nextStep = parseInt(step) + 1;
+  if (nextStep >= 3) {
+    var tool = tools[p];
+    if (tool === 'bracket') { show('scr-bracket'); resetBracketGame(); }
+    else { show('scr-aligner'); resetAlignerGame(); }
+  } else {
+    show('scr-' + p + '-' + nextStep);
+    updateHearts();
+  }
+}
+
+function resetBracketGame() {
+  document.getElementById('bar-bracket').style.width = '0%';
+  document.getElementById('fb-bracket').textContent = 'Установи брекеты на постоянные зубы!';
+  var teeth = document.querySelectorAll('#grid-bracket .tooth');
+  for (var i = 0; i < teeth.length; i++) teeth[i].classList.remove('on');
+}
+
+function checkBracketGame() {
+  var teeth = document.querySelectorAll('#grid-bracket .tooth');
+  var correct = 0, wrong = 0, total = 0;
+  for (var i = 0; i < teeth.length; i++) {
+    var t = teeth[i];
+    var isAdult = t.getAttribute('data-type') === '1';
+    var has = t.classList.contains('on');
+    if (isAdult) total++;
+    if (isAdult && has) correct++;
+    if (!isAdult && has) wrong++;
+  }
+  document.getElementById('bar-bracket').style.width = (correct / total * 100) + '%';
+  var fb = document.getElementById('fb-bracket');
+  if (wrong > 0) fb.innerHTML = '<span style="color:#d32f2f">⚠️ На молочные зубы брекеты не ставят!</span>';
+  else if (correct === total) { fb.innerHTML = '<span style="color:#43a047">✅ Отлично!</span>'; setTimeout(winGame, 800); }
+  else fb.textContent = 'Установлено: ' + correct + ' из ' + total;
+}
+
+function resetAlignerGame() {
+  document.getElementById('bar-aligner').style.width = '0%';
+  document.getElementById('fb-aligner').textContent = 'Выбери зубы для коррекции!';
+  var teeth = document.querySelectorAll('#grid-aligner .tooth');
+  for (var i = 0; i < teeth.length; i++) teeth[i].classList.remove('align');
+}
+
+function checkAlignerGame() {
+  var teeth = document.querySelectorAll('#grid-aligner .tooth');
+  var correct = 0, wrong = 0, total = 0;
+  for (var i = 0; i < teeth.length; i++) {
+    var t = teeth[i];
+    var need = t.getAttribute('data-need') === '1';
+    var has = t.classList.contains('align');
+    if (need) total++;
+    if (need && has) correct++;
+    if (!need && has) wrong++;
+  }
+  document.getElementById('bar-aligner').style.width = (correct / total * 100) + '%';
+  var fb = document.getElementById('fb-aligner');
+  if (wrong > 0) fb.innerHTML = '<span style="color:#d32f2f">⚠️ Эти зубы не нуждаются в коррекции!</span>';
+  else if (correct === total) { fb.innerHTML = '<span style="color:#43a047">✅ Идеально!</span>'; setTimeout(winGame, 800); }
+  else fb.textContent = 'Выбрано: ' + correct + ' из ' + total;
+}
+
+function winGame() {
+  state.rep += 20; state.smiles += 1; state.psy += 15;
+  updateStats();
+  document.getElementById('res-name').textContent = 'Пациент ' + names[sequence[state.current]] + ' счастлив!';
+  show('scr-result');
+  confetti();
+}
+
+function showEnding() {
+  var total = state.rep + state.psy + (state.smiles * 30);
+  var rank, emoji, text;
+  if (total >= 150) { rank = 'Золотой Ортодонт-Психолог 🏆'; emoji = '👑🦷✨'; text = 'Вы превосходно совмещаете технические навыки и эмпатию!'; }
+  else if (total >= 100) { rank = 'Серебряный Специалист 🥈'; emoji = '😊🦷🌟'; text = 'Хорошая работа! Есть куда расти.'; }
+  else { rank = 'Бронзовый Начинающий 🥉'; emoji = '💪🦷📚'; text = 'Вы на правильном пути!'; }
+  document.getElementById('end-emoji').textContent = emoji;
+  document.getElementById('end-rank').textContent = rank;
+  document.getElementById('end-text').textContent = text;
+  document.getElementById('end-rep').textContent = state.rep;
+  document.getElementById('end-smiles').textContent = state.smiles;
+  document.getElementById('end-psy').textContent = state.psy;
+  document.getElementById('end-total').textContent = total;
+  show('scr-end');
+  confetti();
+}
+
+function confetti() {
+  var colors = ['#e91e63', '#2196f3', '#ffeb3b', '#4caf50', '#9c27b0', '#ff9800'];
+  for (var i = 0; i < 25; i++) {
+    var c = document.createElement('div');
+    c.style.cssText = 'position:fixed;width:8px;height:8px;border-radius:50%;z-index:9999;pointer-events:none;left:' + Math.random() * 100 + 'vw;background:' + colors[Math.floor(Math.random() * colors.length)] + ';animation:confetti-fall ' + (Math.random() * 2 + 2) + 's linear forwards;';
+    document.body.appendChild(c);
+    setTimeout(function(el) { return function() { el.remove(); }; }(c), 4000);
+  }
+}
+
+// iOS FIX: use touchstart/touchend on every interactive element instead of click delegation
+function bindClicks() {
+  function makeHandler(fn) {
+    return function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      fn.call(this, e);
+      return false;
+    };
+  }
+
+  // Start button
+  var startBtn = document.getElementById('btn-start');
+  if (startBtn) {
+    startBtn.addEventListener('touchend', makeHandler(function() {
+      state = { rep: 0, trust: 3, smiles: 0, psy: 0, current: 0 };
+      updateStats();
+      show('scr-anna-0');
+      updateHearts();
+    }), false);
+    startBtn.addEventListener('click', makeHandler(function() {
+      state = { rep: 0, trust: 3, smiles: 0, psy: 0, current: 0 };
+      updateStats();
+      show('scr-anna-0');
+      updateHearts();
+    }), false);
+  }
+
+  // Choice buttons
+  var choiceBtns = document.querySelectorAll('button[data-p]');
+  for (var i = 0; i < choiceBtns.length; i++) {
+    (function(btn) {
+      var p = btn.getAttribute('data-p');
+      var step = btn.getAttribute('data-step');
+      var type = btn.classList.contains('good') ? 'good' : (btn.classList.contains('bad') ? 'bad' : 'neutral');
+      var handler = function() {
+        processChoice(type);
+        if (state.trust > 0) nextScreen(p, step);
+      };
+      btn.addEventListener('touchend', makeHandler(handler), false);
+      btn.addEventListener('click', makeHandler(handler), false);
+    })(choiceBtns[i]);
+  }
+
+  // Tooth clicks for bracket game
+  var bracketTeeth = document.querySelectorAll('#grid-bracket .tooth');
+  for (var j = 0; j < bracketTeeth.length; j++) {
+    (function(t) {
+      var handler = function() { t.classList.toggle('on'); checkBracketGame(); };
+      t.addEventListener('touchend', makeHandler(handler), false);
+      t.addEventListener('click', makeHandler(handler), false);
+    })(bracketTeeth[j]);
+  }
+
+  // Tooth clicks for aligner game
+  var alignerTeeth = document.querySelectorAll('#grid-aligner .tooth');
+  for (var k = 0; k < alignerTeeth.length; k++) {
+    (function(t) {
+      var handler = function() { t.classList.toggle('align'); checkAlignerGame(); };
+      t.addEventListener('touchend', makeHandler(handler), false);
+      t.addEventListener('click', makeHandler(handler), false);
+    })(alignerTeeth[k]);
+  }
+
+  // Next patient button
+  var nextBtn = document.getElementById('btn-next-p');
+  if (nextBtn) {
+    var handler = function() {
+      state.current++;
+      if (state.current >= 3) showEnding();
+      else { show('scr-' + sequence[state.current] + '-0'); updateHearts(); }
+    };
+    nextBtn.addEventListener('touchend', makeHandler(handler), false);
+    nextBtn.addEventListener('click', makeHandler(handler), false);
+  }
+
+  // Restart buttons
+  var restartBtns = document.querySelectorAll('#btn-restart-f, #btn-restart-e');
+  for (var r = 0; r < restartBtns.length; r++) {
+    (function(btn) {
+      var handler = function() { show('scr-intro'); };
+      btn.addEventListener('touchend', makeHandler(handler), false);
+      btn.addEventListener('click', makeHandler(handler), false);
+    })(restartBtns[r]);
+  }
+}
+
+bindClicks();
+updateStats();
+</script>
+</body>
+</html>
